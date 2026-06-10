@@ -9,7 +9,7 @@
       *, *::before, *::after { box-sizing: border-box; }
       body {
         font-family: system-ui, sans-serif;
-        background: #1a1a2e;
+        background: #0f261a;
         color: #eee;
         margin: 0;
         padding: 24px;
@@ -22,10 +22,21 @@
         display: flex;
         align-items: center;
         gap: 16px;
-        margin-bottom: 24px;
         flex-wrap: wrap;
+        background: linear-gradient(to bottom, #3d2b1f, #2a1a0a);
+        border-bottom: 1px solid rgba(245,197,24,.2);
+        margin: -24px -24px 28px;
+        padding: 12px 24px;
       }
-      h1 { margin: 0; font-size: 1.4rem; color: #e94560; }
+      header .back-link {
+        color: #c9a227;
+        text-decoration: none;
+        font-size: .82rem;
+        transition: color 120ms;
+        white-space: nowrap;
+      }
+      header .back-link:hover { color: #f5c518; }
+      h1 { margin: 0; font-size: 1.3rem; color: #f5c518; }
       #theme-picker {
         display: flex;
         gap: 6px;
@@ -63,7 +74,7 @@
   </head>
   <body class="theme-dark">
     <header>
-      <a href="/" style="color:#aaa;text-decoration:none;font-size:.85rem">← Démos</a>
+      <a href="/" class="back-link">← Démos</a>
       <h1>Card SDK — Démo animaux</h1>
       <div id="theme-picker">
         <button data-theme="theme-dark"   class="active">Sombre</button>
