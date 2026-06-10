@@ -109,6 +109,56 @@ export class TableElement extends LitElement {
     this._dispatchOrderChange();
   }
 
+  // ── Groupes spatiaux ────────────────────────────────────────────
+
+  /**
+   * Détecte les groupes de cartes proches ou superposées sur la table.
+   * Deux cartes font partie du même groupe si leurs boîtes englobantes
+   * se chevauchent (ou se trouvent à moins de `threshold` pixels l'une de l'autre).
+   *
+   * @param {number} threshold  Marge en px au-delà du chevauchement strict (défaut : 0)
+   * @returns {Card[][]}        Liste de groupes, chaque groupe étant un tableau de cartes
+   */
+  detectGroups(threshold = 0) {
+    const cards = this.cards;
+    if (!cards.length) return [];
+
+    const { w, h } = this._cardSize();
+
+    // Union-Find avec path compression
+    const parent = new Map(cards.map(c => [c.id, c.id]));
+    const find = id => {
+      if (parent.get(id) !== id) parent.set(id, find(parent.get(id)));
+      return parent.get(id);
+    };
+    const union = (a, b) => parent.set(find(a), find(b));
+
+    for (let i = 0; i < cards.length; i++) {
+      for (let j = i + 1; j < cards.length; j++) {
+        const pa = this._cardPositions.get(cards[i].id);
+        const pb = this._cardPositions.get(cards[j].id);
+        if (!pa || !pb) continue;
+
+        const overlap =
+          pa.x - threshold < pb.x + w &&
+          pb.x - threshold < pa.x + w &&
+          pa.y - threshold < pb.y + h &&
+          pb.y - threshold < pa.y + h;
+
+        if (overlap) union(cards[i].id, cards[j].id);
+      }
+    }
+
+    const groups = new Map();
+    for (const card of cards) {
+      const root = find(card.id);
+      if (!groups.has(root)) groups.set(root, []);
+      groups.get(root).push(card);
+    }
+
+    return [...groups.values()];
+  }
+
   // ── Ordre de lecture ────────────────────────────────────────────
 
   _readingOrder() {

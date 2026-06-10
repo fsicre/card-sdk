@@ -23,7 +23,21 @@ const animals = [
   { id: 'snake',    data: { title: 'Serpent',  emoji: '🐍', description: 'Reptile sans membres, détecte la chaleur par infrarouge.' }, backImage, backColor },
 ];
 
-const draw    = new Deck('Pioche', animals.map(a => new Card(a)));
+// --- Cartes "nourriture/proie" associées à chaque animal ---
+const foods = [
+  { id: 'zebra',   data: { title: 'Zèbre',     emoji: '🦓', description: "Proie préférée du lion dans les savanes d'Afrique." }, backImage, backColor },
+  { id: 'leaves',  data: { title: 'Feuilles',  emoji: '🌿', description: "L'éléphant consomme jusqu'à 150 kg de végétaux par jour." }, backImage, backColor },
+  { id: 'boar',    data: { title: 'Sanglier',  emoji: '🐗', description: "Gibier apprécié du tigre en forêt d'Asie du Sud." }, backImage, backColor },
+  { id: 'sheep',   data: { title: 'Mouton',    emoji: '🐑', description: "Proie classique du loup dans les campagnes d'Europe." }, backImage, backColor },
+  { id: 'rabbit',  data: { title: 'Lapin',     emoji: '🐇', description: "Petit mammifère régulièrement chassé par les rapaces." }, backImage, backColor },
+  { id: 'octopus', data: { title: 'Poulpe',    emoji: '🐙', description: "Céphalopode intelligent, parfois proie du grand requin." }, backImage, backColor },
+  { id: 'honey',   data: { title: 'Miel',      emoji: '🍯', description: "L'ours brun adore les ruches et le miel sauvage." }, backImage, backColor },
+  { id: 'frog',    data: { title: 'Grenouille',emoji: '🐸', description: "Amphibien régulièrement au menu des serpents." }, backImage, backColor },
+];
+
+const allCards = [...animals, ...foods];
+
+const draw    = new Deck('Pioche', allCards.map(a => new Card(a)));
 const discard = new Deck('Défausse');
 const hand1   = new Hand('Joueur 1');
 const hand2   = new Hand('Joueur 2');
@@ -61,9 +75,41 @@ const orderDisplay = document.createElement('p');
 orderDisplay.style.cssText = 'font-size:.8rem;color:#888;margin:6px 0 0;min-height:1.2em;';
 orderDisplay.textContent = 'Ordre : —';
 
+// --- Affichage des groupes ---
+const groupsDisplay = document.createElement('p');
+groupsDisplay.style.cssText = 'font-size:.8rem;color:#888;margin:2px 0 0;min-height:1.2em;';
+groupsDisplay.textContent = 'Groupes : —';
+
+function updateGroupDisplay() {
+  const groups = tableEl.detectGroups(30);
+  groupsDisplay.innerHTML = '';
+  if (!groups.length) {
+    groupsDisplay.textContent = 'Groupes : —';
+    return;
+  }
+  groupsDisplay.appendChild(document.createTextNode('Groupes : '));
+  groups.forEach((group, i) => {
+    if (i > 0) {
+      const sep = document.createElement('span');
+      sep.textContent = ' · ';
+      groupsDisplay.appendChild(sep);
+    }
+    const span = document.createElement('span');
+    const names = group.map(c => `${c.data.emoji} ${c.data.title}`).join(', ');
+    if (group.length > 1) {
+      span.textContent = `[${names}]`;
+      span.style.cssText = 'color:#f5c518;font-weight:600;';
+    } else {
+      span.textContent = names;
+    }
+    groupsDisplay.appendChild(span);
+  });
+}
+
 tableEl.addEventListener('table-order-change', (e) => {
   const names = e.detail.cards.map(c => c.data.title);
   orderDisplay.textContent = names.length ? 'Ordre : ' + names.join(' → ') : 'Ordre : —';
+  updateGroupDisplay();
 });
 
 // Affiche brièvement le prochain emplacement disponible dans une main
@@ -202,5 +248,5 @@ document.getElementById('app').append(
   section('Pioche & Défausse', [row(deckEl, discardEl, actionsEl)]),
   section('Main du Joueur 1 (clic = retourner · glisser vers table ou défausse)', [handEl1]),
   section('Main du Joueur 2', [handEl2]),
-  section('Table (glisser pour repositionner)', [tableEl, orderDisplay]),
+  section('Table (glisser pour repositionner)', [tableEl, orderDisplay, groupsDisplay]),
 );
