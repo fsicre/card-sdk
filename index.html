@@ -3,8 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Card SDK — Démo</title>
-    <link rel="stylesheet" href="/src/themes.css" />
+    <title>Card SDK — Démos</title>
     <style>
       *, *::before, *::after { box-sizing: border-box; }
       body {
@@ -12,77 +11,76 @@
         background: #1a1a2e;
         color: #eee;
         margin: 0;
-        padding: 24px;
-        --card-width: 100px;
-        --card-height: 150px;
-        --card-radius: 8px;
-        --card-flip-duration: 350ms;
-      }
-      header {
+        min-height: 100dvh;
         display: flex;
+        flex-direction: column;
         align-items: center;
-        gap: 16px;
-        margin-bottom: 24px;
-        flex-wrap: wrap;
+        justify-content: center;
+        padding: 32px 16px;
+        gap: 40px;
       }
-      h1 { margin: 0; font-size: 1.4rem; color: #e94560; }
-      #theme-picker {
+      header { text-align: center; }
+      h1 { margin: 0 0 6px; font-size: 1.8rem; color: #e94560; }
+      .subtitle { margin: 0; font-size: .9rem; color: #666; }
+
+      .demos {
         display: flex;
-        gap: 6px;
         flex-wrap: wrap;
+        gap: 20px;
+        justify-content: center;
+        max-width: 760px;
+        width: 100%;
       }
-      #theme-picker button {
-        padding: 4px 10px;
-        font-size: .75rem;
-        border-radius: 4px;
-        border: 1px solid #555;
-        background: transparent;
-        color: #ccc;
-        cursor: pointer;
-        transition: background 150ms;
+      .demo-card {
+        flex: 1 1 200px;
+        max-width: 220px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 24px 20px;
+        background: rgba(255,255,255,.04);
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 12px;
+        text-decoration: none;
+        color: inherit;
+        transition: background 150ms, border-color 150ms, transform 150ms;
       }
-      #theme-picker button.active,
-      #theme-picker button:hover { background: #e94560; border-color: #e94560; color: #fff; }
-      #app { display: flex; flex-direction: column; gap: 32px; }
-      section { display: flex; flex-direction: column; gap: 12px; }
-      h3 { margin: 0; font-size: .9rem; text-transform: uppercase; letter-spacing: .05em; color: #aaa; }
-      .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
-      .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-      button.action {
-        padding: 8px 16px;
-        background: #e94560;
-        color: #fff;
-        border: none;
-        border-radius: 6px;
-        cursor: pointer;
-        font-size: .9rem;
+      .demo-card:hover {
+        background: rgba(255,255,255,.08);
+        border-color: rgba(255,255,255,.18);
+        transform: translateY(-3px);
       }
-      button.action:hover:not(:disabled) { background: #c73652; }
-      button.action:disabled { background: #555; cursor: not-allowed; opacity: .5; }
+      .demo-icon { font-size: 2.4rem; line-height: 1; }
+      .demo-title { font-size: 1rem; font-weight: 700; color: #eee; }
+      .demo-desc  { font-size: .78rem; color: #888; line-height: 1.5; margin: 0; }
+
+      footer { font-size: .72rem; color: #444; }
     </style>
   </head>
-  <body class="theme-dark">
+  <body>
     <header>
-      <h1>Card SDK — Démo animaux</h1>
-      <div id="theme-picker">
-        <button data-theme="theme-dark"   class="active">Sombre</button>
-        <button data-theme="theme-light"         >Clair</button>
-        <button data-theme="theme-nature"        >Nature</button>
-        <button data-theme="theme-fire"          >Feu</button>
-        <button data-theme="theme-ocean"         >Océan</button>
-      </div>
+      <h1>Card SDK</h1>
+      <p class="subtitle">Web Components · Lit 3 · Drag &amp; Drop</p>
     </header>
-    <div id="app"></div>
-    <script type="module" src="/src/main.js"></script>
-    <script>
-      const themes = ['theme-dark','theme-light','theme-nature','theme-fire','theme-ocean'];
-      document.getElementById('theme-picker').addEventListener('click', e => {
-        const btn = e.target.closest('button[data-theme]');
-        if (!btn) return;
-        document.body.classList.remove(...themes);
-        document.body.classList.add(btn.dataset.theme);
-        document.querySelectorAll('#theme-picker button').forEach(b => b.classList.toggle('active', b === btn));
-      });
-    </script>
+
+    <nav class="demos">
+      <a href="/animals.html" class="demo-card">
+        <span class="demo-icon">🦁</span>
+        <span class="demo-title">Animaux</span>
+        <p class="demo-desc">Démo complète : pioche, défausse, main, table, thèmes, animations.</p>
+      </a>
+      <a href="/poker.html" class="demo-card">
+        <span class="demo-icon">♠️</span>
+        <span class="demo-title">Poker</span>
+        <p class="demo-desc">5-card draw, échange de cartes, évaluation automatique des mains.</p>
+      </a>
+      <a href="/presidents.html" class="demo-card">
+        <span class="demo-icon">🏛️</span>
+        <span class="demo-title">Présidents</span>
+        <p class="demo-desc">Jeu coopératif : remettre les présidents en ordre chronologique.</p>
+      </a>
+    </nav>
+
+    <footer>card-sdk v0.1.0</footer>
   </body>
 </html>

@@ -1,12 +1,12 @@
-import { Card } from './core/Card.js';
-import { Deck } from './core/Deck.js';
-import { Hand } from './core/Hand.js';
-import { Sounds } from './core/Sound.js';
-import { DealAnimation } from './core/DealAnimation.js';
-import './components/card-element.js';
-import './components/deck-element.js';
-import './components/hand-element.js';
-import './components/table-element.js';
+import { Card } from '../src/core/Card.js';
+import { Deck } from '../src/core/Deck.js';
+import { Hand } from '../src/core/Hand.js';
+import { Sounds } from '../src/core/Sound.js';
+import { DealAnimation } from '../src/core/DealAnimation.js';
+import '../src/components/card-element.js';
+import '../src/components/deck-element.js';
+import '../src/components/hand-element.js';
+import '../src/components/table-element.js';
 
 const backImage = '/team-button.png';
 const backColor = '#ffffff';
@@ -49,10 +49,10 @@ discardEl.label        = 'Défausse';
 handEl1.hand           = hand1;
 handEl2.hand           = hand2;
 handEl2.interactive    = false; // main de l'adversaire : visible mais non manipulable
-tableEl.cards       = tableCards;
-tableEl.label       = 'Table';
-dealBtn.className   = 'action';
-dealBtn.textContent = 'Distribuer une carte';
+tableEl.cards          = tableCards;
+tableEl.label          = 'Table';
+dealBtn.className      = 'action';
+dealBtn.textContent    = 'Distribuer une carte';
 shuffleBtn.className   = 'action';
 shuffleBtn.textContent = 'Mélanger la pioche';
 
@@ -80,7 +80,6 @@ function flashSlot(handEl) {
     'transition:opacity 200ms ease',
   ].join(';');
   document.body.appendChild(el);
-  // Fondu sortant juste après l'arrivée du ghost
   setTimeout(() => {
     el.style.opacity = '0';
     setTimeout(() => el.remove(), 200);
@@ -167,9 +166,7 @@ shuffleBtn.addEventListener('click', () => {
     let stopped = false;
     const stop = () => { if (!stopped) { stopped = true; deckEl.stopShuffleAnimation(); } };
 
-    // Arrêt précis à la fin du son
     audio.addEventListener('ended', stop, { once: true });
-    // Fallback 3s si le son ne démarre pas (autoplay bloqué, fichier absent…)
     setTimeout(() => { if (audio.paused && !audio.ended) stop(); }, 3000);
   });
 });

@@ -1,10 +1,10 @@
-import { Card } from './core/Card.js';
-import { Deck } from './core/Deck.js';
-import { Hand } from './core/Hand.js';
-import { evaluateHand, findWinners, aiDecideKeep } from './core/pokerHands.js';
-import './components/card-element.js';
-import './components/hand-element.js';
-import './components/deck-element.js';
+import { Card } from '../src/core/Card.js';
+import { Deck } from '../src/core/Deck.js';
+import { Hand } from '../src/core/Hand.js';
+import { evaluateHand, findWinners, aiDecideKeep } from '../src/core/pokerHands.js';
+import '../src/components/card-element.js';
+import '../src/components/hand-element.js';
+import '../src/components/deck-element.js';
 
 // ── Constants ────────────────────────────────────────────────────────────────
 

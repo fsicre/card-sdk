@@ -1,21 +1,30 @@
 {
   "name": "card-sdk",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "type": "module",
+  "description": "SDK de cartes à jouer — Web Components Lit 3 (deck, hand, table, card)",
+  "keywords": ["cards", "board-game", "web-components", "lit", "sdk"],
+  "exports": {
+    ".":               "./src/index.js",
+    "./core/*":        "./src/core/*.js",
+    "./components/*":  "./src/components/*.js"
+  },
+  "files": ["src"],
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "test": "vitest run",
+    "dev":        "vite",
+    "build":      "vite build",
+    "build:lib":  "vite build --config vite.lib.config.js",
+    "preview":    "vite preview",
+    "test":       "vitest run",
     "test:watch": "vitest"
   },
-  "devDependencies": {
-    "vite": "^8.0.12",
-    "vitest": "^4.1.8"
+  "peerDependencies": {
+    "lit": "^3.0.0"
   },
-  "dependencies": {
-    "lit": "^3.3.3",
-    "playing-cards": "hanhaechi/playing-cards"
+  "devDependencies": {
+    "lit":           "^3.3.3",
+    "playing-cards": "hanhaechi/playing-cards",
+    "vite":          "^8.0.12",
+    "vitest":        "^4.1.8"
   }
 }

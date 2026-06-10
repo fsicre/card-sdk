@@ -17,7 +17,10 @@
       "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5175/node_modules/playing-cards/spades_A.png)",
       "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5175/node_modules/playing-cards/hearts_A.png)",
       "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5175/node_modules/playing-cards/back_dark.png)",
-      "Bash(curl *)"
+      "Bash(curl *)",
+      "Bash(sed 's|../core/|../src/core/|g; s|../components/|../src/components/|g' /Users/fsicre/Sites/V2/hackathon-2026/card-sdk/src/demos/animals.js)",
+      "Bash(sed 's|../core/|../src/core/|g; s|../components/|../src/components/|g' /Users/fsicre/Sites/V2/hackathon-2026/card-sdk/src/demos/poker.js)",
+      "Bash(sed 's|../core/|../src/core/|g; s|../components/|../src/components/|g' /Users/fsicre/Sites/V2/hackathon-2026/card-sdk/src/demos/presidents.js)"
     ]
   }
 }
