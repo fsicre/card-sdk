@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm info *)",
+      "Bash(yarn add *)",
+      "Bash(yarn test *)",
+      "Bash(yarn dev *)",
+      "Bash(echo \"PID=$!\")",
+      "Bash(npx playwright *)",
+      "Bash(node *)",
+      "Bash(yarn playwright *)",
+      "Bash(yarn remove *)",
+      "Bash(curl -s http://localhost:5174/poker.html)",
+      "Bash(curl -s http://localhost:5175/poker.html)",
+      "Bash(curl -s http://localhost:5175/src/poker.js)",
+      "Bash(curl -s http://localhost:5175/src/core/pokerHands.js)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5175/node_modules/playing-cards/spades_A.png)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5175/node_modules/playing-cards/hearts_A.png)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5175/node_modules/playing-cards/back_dark.png)",
+      "Bash(curl *)"
+    ]
+  }
+}

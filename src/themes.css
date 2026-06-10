@@ -1,0 +1,58 @@
+/* Card SDK — thèmes prêts à l'emploi
+   Usage : ajouter la classe sur l'élément parent (body, section, etc.)
+   Les custom properties héritent naturellement dans les shadow DOM Lit. */
+
+/* ─── Thème sombre (défaut démo) ─── */
+.theme-dark {
+  --card-bg:               #1e2a3a;
+  --card-back-bg:          #16213e;
+  --card-border-color:     #0f3460;
+  --card-title-color:      #e0e0e0;
+  --card-desc-color:       #9ab;
+  --deck-label-color:      #aaa;
+  --hand-label-color:      #aaa;
+}
+
+/* ─── Thème clair ─── */
+.theme-light {
+  --card-bg:               #ffffff;
+  --card-back-bg:          #dce3ec;
+  --card-border-color:     #c0c8d4;
+  --card-title-color:      #1a1a2e;
+  --card-desc-color:       #555;
+  --deck-label-color:      #555;
+  --hand-label-color:      #555;
+}
+
+/* ─── Thème nature ─── */
+.theme-nature {
+  --card-bg:               #f4f9f0;
+  --card-back-bg:          #2d6a4f;
+  --card-border-color:     #52b788;
+  --card-title-color:      #1b4332;
+  --card-desc-color:       #40916c;
+  --deck-label-color:      #52b788;
+  --hand-label-color:      #52b788;
+}
+
+/* ─── Thème feu ─── */
+.theme-fire {
+  --card-bg:               #fff8f0;
+  --card-back-bg:          #7f1d1d;
+  --card-border-color:     #f97316;
+  --card-title-color:      #7f1d1d;
+  --card-desc-color:       #c2410c;
+  --deck-label-color:      #f97316;
+  --hand-label-color:      #f97316;
+}
+
+/* ─── Thème océan ─── */
+.theme-ocean {
+  --card-bg:               #f0f7ff;
+  --card-back-bg:          #0c4a6e;
+  --card-border-color:     #0284c7;
+  --card-title-color:      #0c4a6e;
+  --card-desc-color:       #0369a1;
+  --deck-label-color:      #0284c7;
+  --hand-label-color:      #0284c7;
+}

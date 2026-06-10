@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Card SDK — Démo</title>
+    <link rel="stylesheet" href="/src/themes.css" />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        font-family: system-ui, sans-serif;
+        background: #1a1a2e;
+        color: #eee;
+        margin: 0;
+        padding: 24px;
+        --card-width: 100px;
+        --card-height: 150px;
+        --card-radius: 8px;
+        --card-flip-duration: 350ms;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+      }
+      h1 { margin: 0; font-size: 1.4rem; color: #e94560; }
+      #theme-picker {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      #theme-picker button {
+        padding: 4px 10px;
+        font-size: .75rem;
+        border-radius: 4px;
+        border: 1px solid #555;
+        background: transparent;
+        color: #ccc;
+        cursor: pointer;
+        transition: background 150ms;
+      }
+      #theme-picker button.active,
+      #theme-picker button:hover { background: #e94560; border-color: #e94560; color: #fff; }
+      #app { display: flex; flex-direction: column; gap: 32px; }
+      section { display: flex; flex-direction: column; gap: 12px; }
+      h3 { margin: 0; font-size: .9rem; text-transform: uppercase; letter-spacing: .05em; color: #aaa; }
+      .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+      .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      button.action {
+        padding: 8px 16px;
+        background: #e94560;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: .9rem;
+      }
+      button.action:hover:not(:disabled) { background: #c73652; }
+      button.action:disabled { background: #555; cursor: not-allowed; opacity: .5; }
+    </style>
+  </head>
+  <body class="theme-dark">
+    <header>
+      <h1>Card SDK — Démo animaux</h1>
+      <div id="theme-picker">
+        <button data-theme="theme-dark"   class="active">Sombre</button>
+        <button data-theme="theme-light"         >Clair</button>
+        <button data-theme="theme-nature"        >Nature</button>
+        <button data-theme="theme-fire"          >Feu</button>
+        <button data-theme="theme-ocean"         >Océan</button>
+      </div>
+    </header>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+    <script>
+      const themes = ['theme-dark','theme-light','theme-nature','theme-fire','theme-ocean'];
+      document.getElementById('theme-picker').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-theme]');
+        if (!btn) return;
+        document.body.classList.remove(...themes);
+        document.body.classList.add(btn.dataset.theme);
+        document.querySelectorAll('#theme-picker button').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    </script>
+  </body>
+</html>

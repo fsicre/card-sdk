@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Poker 5-card draw — card-sdk</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+
+      body {
+        font-family: system-ui, sans-serif;
+        background: #0d1b2a;
+        color: #e0e0e0;
+        margin: 0;
+        padding: 0;
+        --card-width: 72px;
+        --card-height: 108px;
+        --card-radius: 7px;
+        --card-flip-duration: 320ms;
+        --card-deal-duration: 260ms;
+        --hand-gap: 6px;
+        --card-padding: 0;
+        --card-image-fit: cover;
+      }
+
+      header {
+        background: #0a1420;
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        border-bottom: 1px solid #1e3a5f;
+      }
+      header h1 { margin: 0; font-size: 1.1rem; color: #e94560; }
+      .back-link { color: #aaa; text-decoration: none; font-size: .85rem; }
+      .back-link:hover { color: #eee; }
+
+      #app {
+        max-width: 980px;
+        margin: 20px auto;
+        padding: 0 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+
+      /* ── Opponents ── */
+      .opponents-row {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+        padding: 16px;
+        background: rgba(255,255,255,.025);
+        border: 1px solid #1e3a5f;
+        border-bottom: none;
+        border-radius: 12px 12px 0 0;
+      }
+      .opp-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        transition: background 400ms, border-color 400ms;
+      }
+      .opp-section.is-winner {
+        background: rgba(46, 213, 115, .1);
+        border-color: #2ed573;
+      }
+      .opp-name {
+        font-size: .7rem;
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+      }
+
+      /* ── Middle row ── */
+      .middle-row {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 14px 20px;
+        background: rgba(255,255,255,.018);
+        border-left: 1px solid #1e3a5f;
+        border-right: 1px solid #1e3a5f;
+        flex-wrap: wrap;
+      }
+      #winner-banner {
+        flex: 1;
+        padding: 10px 16px;
+        background: rgba(46, 213, 115, .12);
+        border: 1px solid #2ed573;
+        border-radius: 8px;
+        font-weight: 700;
+        color: #2ed573;
+        font-size: .95rem;
+        display: none;
+        animation: banner-pop .35s cubic-bezier(.2,.8,.3,1) both;
+      }
+      #winner-banner.visible { display: block; }
+      @keyframes banner-pop {
+        from { transform: scale(.92); opacity: 0; }
+        to   { transform: scale(1);   opacity: 1; }
+      }
+      #status-msg {
+        flex: 1;
+        margin: 0;
+        font-size: .82rem;
+        color: #888;
+        font-style: italic;
+        min-width: 180px;
+      }
+
+      /* ── Player zone ── */
+      .player-zone {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 16px;
+        background: rgba(255,255,255,.035);
+        border: 1px solid #1e3a5f;
+        border-top: 2px solid #e94560;
+        border-radius: 0 0 12px 12px;
+        transition: background 400ms, border-top-color 400ms;
+      }
+      .player-zone.is-winner {
+        background: rgba(46, 213, 115, .06);
+        border-top-color: #2ed573;
+      }
+      .player-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .player-name {
+        font-size: .7rem;
+        color: #e94560;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+      }
+      .player-zone.is-winner .player-name { color: #2ed573; }
+
+      /* P1 hand container */
+      #p1-hand {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        min-height: calc(var(--card-height) + 28px);
+        align-items: flex-end;
+      }
+      #p1-hand card-element {
+        transition: transform 180ms ease;
+        cursor: default;
+      }
+      #p1-hand card-element.selectable { cursor: pointer; }
+      #p1-hand card-element.selected { outline-radius: var(--card-radius); }
+
+      .selection-hint {
+        margin: 0;
+        font-size: .78rem;
+        color: #888;
+        min-height: 1em;
+      }
+
+      /* ── Action bar ── */
+      .action-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+      .btn {
+        padding: 8px 18px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: .88rem;
+        font-weight: 600;
+        transition: background 150ms, opacity 150ms;
+      }
+      .btn-primary { background: #e94560; color: #fff; }
+      .btn-primary:hover:not(:disabled) { background: #c73652; }
+      .btn-primary:disabled { background: #444; color: #777; cursor: not-allowed; }
+      .btn-secondary { background: transparent; color: #aaa; border: 1px solid #444; }
+      .btn-secondary:hover:not(:disabled) { background: rgba(255,255,255,.07); color: #eee; }
+
+      /* ── Eval badge ── */
+      .eval-badge {
+        display: inline-flex;
+        align-items: center;
+        font-size: .72rem;
+        font-weight: 600;
+        color: #f9ca24;
+        background: rgba(249, 202, 36, .1);
+        padding: 2px 8px;
+        border-radius: 4px;
+        min-height: 1.4em;
+        min-width: 4em;
+        justify-content: center;
+      }
+      .eval-badge.winner {
+        color: #2ed573;
+        background: rgba(46, 213, 115, .18);
+        animation: badge-pulse 900ms ease infinite alternate;
+      }
+      @keyframes badge-pulse {
+        from { background: rgba(46, 213, 115, .12); }
+        to   { background: rgba(46, 213, 115, .32); }
+      }
+
+      /* ── Exchange info chips ── */
+      .exchange-chips {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: center;
+        font-size: .75rem;
+        color: #888;
+      }
+      .exchange-chip {
+        background: rgba(255,255,255,.06);
+        border-radius: 4px;
+        padding: 2px 7px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/" class="back-link">← Démo animaux</a>
+      <h1>Poker — 5-card draw</h1>
+    </header>
+
+    <div id="app">
+      <!-- Opponents -->
+      <div class="opponents-row" id="opponents-row"></div>
+
+      <!-- Middle: deck + status / winner banner -->
+      <div class="middle-row">
+        <div id="draw-zone"></div>
+        <p id="status-msg"></p>
+        <div id="winner-banner"></div>
+      </div>
+
+      <!-- Player 1 -->
+      <div class="player-zone" id="player-zone">
+        <div class="player-header">
+          <span class="player-name">Vous (Joueur 1)</span>
+          <span id="p1-eval" class="eval-badge"></span>
+        </div>
+        <div id="p1-hand"></div>
+        <p class="selection-hint" id="selection-hint"></p>
+        <div class="exchange-chips" id="exchange-chips"></div>
+        <div class="action-bar" id="action-bar"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/poker.js"></script>
+  </body>
+</html>

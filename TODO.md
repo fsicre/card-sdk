@@ -1,0 +1,3 @@
+- quand un carte est dragged elle perd ses coins ronds
+- la table-element mode=sort n'est pas droppable dans la démo
+- montrer comment obtenir programatiquement la liste des cartes dans l'ordre qu'elles ont sur la table

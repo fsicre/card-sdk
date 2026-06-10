@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Présidents — Ordre chronologique</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+
+      body {
+        font-family: system-ui, sans-serif;
+        background: #0d1b2a;
+        color: #e0e0e0;
+        margin: 0;
+        padding: 0;
+        --card-width: 80px;
+        --card-height: 120px;
+        --card-radius: 8px;
+        --card-flip-duration: 300ms;
+        --card-deal-duration: 240ms;
+        --table-free-height: 300px;
+        --table-bg: rgba(255,255,255,.015);
+        --table-border-color: #1e3a5f;
+        --table-label-color: #4fc3f7;
+        --hand-gap: 10px;
+      }
+
+      header {
+        background: #0a1420;
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        border-bottom: 1px solid #1e3a5f;
+      }
+      header h1 { margin: 0; font-size: 1.1rem; color: #4fc3f7; }
+      .back-link { color: #aaa; text-decoration: none; font-size: .85rem; }
+      .back-link:hover { color: #eee; }
+      .rules-hint {
+        margin-left: auto;
+        font-size: .75rem;
+        color: #555;
+        max-width: 360px;
+        text-align: right;
+        line-height: 1.5;
+      }
+
+      #app {
+        max-width: 1100px;
+        margin: 20px auto;
+        padding: 0 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+
+      /* ── Status bar ── */
+      .status-bar {
+        padding: 10px 18px;
+        background: rgba(79, 195, 247, .06);
+        border: 1px solid #1e3a5f;
+        border-bottom: none;
+        border-radius: 10px 10px 0 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        min-height: 44px;
+      }
+      #status-player {
+        font-weight: 700;
+        font-size: .85rem;
+        color: #4fc3f7;
+      }
+      #status-msg { font-size: .82rem; color: #aaa; font-style: italic; }
+      #action-bar { margin-left: auto; display: flex; gap: 8px; }
+
+      /* ── Order display ── */
+      #order-display {
+        padding: 6px 18px;
+        font-size: .75rem;
+        color: #555;
+        background: rgba(0,0,0,.2);
+        border-left: 1px solid #1e3a5f;
+        border-right: 1px solid #1e3a5f;
+        min-height: 26px;
+        transition: color 200ms;
+      }
+      #order-display.all-placed { color: #aaa; }
+
+      /* ── Table ── */
+      .table-zone {
+        border-left: 1px solid #1e3a5f;
+        border-right: 1px solid #1e3a5f;
+      }
+      .table-zone table-element {
+        display: block;
+      }
+
+      /* ── Players zone ── */
+      .players-zone {
+        display: flex;
+        border: 1px solid #1e3a5f;
+        border-top: none;
+        border-radius: 0 0 10px 10px;
+        overflow: hidden;
+      }
+      .player-panel {
+        flex: 1;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        background: rgba(255,255,255,.02);
+        transition: background 300ms;
+      }
+      .player-panel + .player-panel { border-left: 1px solid #1e3a5f; }
+      .player-panel.active { background: rgba(79, 195, 247, .05); }
+
+      .panel-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .player-label {
+        font-size: .7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        color: #4fc3f7;
+      }
+      .turn-badge {
+        font-size: .65rem;
+        background: #4fc3f7;
+        color: #0a1420;
+        padding: 1px 6px;
+        border-radius: 3px;
+        font-weight: 700;
+        display: none;
+      }
+      .player-panel.active .turn-badge { display: inline; }
+      .deck-inline { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+      .deck-count { font-size: .72rem; color: #555; }
+
+      /* ── Result banner ── */
+      #result-banner {
+        display: none;
+        padding: 14px 20px;
+        margin-top: 12px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 1rem;
+        text-align: center;
+        animation: banner-pop .35s cubic-bezier(.2,.8,.3,1) both;
+      }
+      #result-banner.win  { display: block; background: rgba(46,213,115,.15); border: 1px solid #2ed573; color: #2ed573; }
+      @keyframes banner-pop {
+        from { transform: scale(.93); opacity: 0; }
+        to   { transform: scale(1);   opacity: 1; }
+      }
+
+      /* ── Buttons ── */
+      .btn { padding: 7px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: .85rem; font-weight: 600; transition: background 140ms; }
+      .btn-primary { background: #4fc3f7; color: #0a1420; }
+      .btn-primary:hover { background: #81d4fa; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/" class="back-link">← Démo animaux</a>
+      <h1>Présidents de la Ve République — Ordre chronologique</h1>
+      <p class="rules-hint">
+        Glissez vos cartes sur la table et disposez-les de gauche à droite<br>
+        dans l'ordre chronologique. Coopérez pour gagner !
+      </p>
+    </header>
+
+    <div id="app">
+      <div class="status-bar">
+        <span id="status-player"></span>
+        <span id="status-msg"></span>
+        <div id="action-bar"></div>
+      </div>
+
+      <div id="order-display">Ordre : —</div>
+
+      <div class="table-zone" id="table-zone"></div>
+
+      <div class="players-zone">
+        <div class="player-panel" id="panel-0">
+          <div class="panel-header">
+            <span class="player-label">Joueur 1</span>
+            <span class="turn-badge">Son tour</span>
+            <div class="deck-inline" id="deck-inline"></div>
+          </div>
+          <div id="hand-container-0"></div>
+        </div>
+        <div class="player-panel" id="panel-1">
+          <div class="panel-header">
+            <span class="player-label">Joueur 2</span>
+            <span class="turn-badge">Son tour</span>
+          </div>
+          <div id="hand-container-1"></div>
+        </div>
+      </div>
+
+      <div id="result-banner"></div>
+    </div>
+
+    <script type="module" src="/src/presidents.js"></script>
+  </body>
+</html>
