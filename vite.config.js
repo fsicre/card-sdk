@@ -6,9 +6,9 @@ export default defineConfig({
     rollupOptions: {
       input: {
         index:      'index.html',
-        animals:    'animals.html',
-        poker:      'poker.html',
-        presidents: 'presidents.html',
+        animals:    'demos/animals.html',
+        poker:      'demos/poker.html',
+        presidents: 'demos/presidents.html',
       },
     },
   },
