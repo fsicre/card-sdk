@@ -13,7 +13,7 @@ Card SDK est une bibliothèque JavaScript légère permettant d'intégrer un jeu
 | O1 | Permettre à un développeur d'intégrer un jeu de cartes en moins d'une heure | Démo fonctionnelle en < 60 min à partir de zéro |
 | O2 | Découpler la logique de jeu du rendu visuel | Core utilisable sans aucun import Lit |
 | O3 | Supporter des jeux multi-joueurs et multi-decks | Nombre de mains et de decks illimité à l'instanciation |
-| O4 | Zéro dépendance hors `lit` | `package.json` ne liste qu'une seule dépendance directe |
+| O4 | Zéro dépendance runtime hors `lit` | `peerDependencies` ne liste que `lit` ; les devDependencies (vite, vitest, playing-cards) ne font pas partie du bundle |
 | O5 | Personnalisation visuelle sans modifier le SDK | 100 % des styles exposés via CSS custom properties |
 
 ---
@@ -34,11 +34,11 @@ Card SDK est une bibliothèque JavaScript légère permettant d'intégrer un jeu
 - Thèmes CSS prêts à l'emploi (5 thèmes)
 - Événements DOM natifs (`CustomEvent`) pour chaque interaction
 - Personnalisation visuelle complète via CSS custom properties
-- Démo fonctionnelle incluse dans le repo
+- Trois démos fonctionnelles incluses dans le repo (animaux, poker, présidents)
 
 ### 3.2 Hors périmètre (Out of Scope)
 
-- Logique de règles de jeu (ex : points, conditions de victoire) — à implémenter par le jeu hôte
+- Logique de règles de jeu générique — à implémenter par le jeu hôte (exception : `pokerHands.js` fournit l'évaluation des mains de poker en tant qu'utilitaire de la démo Poker, non exporté publiquement)
 - Réseau / multijoueur en ligne
 - Persistance d'état (localStorage, backend)
 - Accessibilité ARIA avancée (phase ultérieure)
@@ -71,28 +71,44 @@ Card SDK est une bibliothèque JavaScript légère permettant d'intégrer un jeu
 
 ```
 card-sdk/
-├── index.html
+├── index.html                ← hub de navigation vers les démos
 ├── PRD.md
 ├── package.json
+├── vite.config.js            ← config Vite (dev + build démos)
+├── vite.lib.config.js        ← config Vite build bibliothèque (v1.0)
+├── demos/
+│   ├── animals.html + animals.js     ← démo animaux (pioche, défausse, main, table, thèmes)
+│   ├── poker.html + poker.js         ← démo poker (5-card draw, évaluation des mains)
+│   └── presidents.html + presidents.js  ← démo présidents (ordre chronologique coopératif)
 ├── public/
+│   ├── favicon.svg
+│   ├── icons.svg
+│   ├── team-button.png
 │   ├── flip-card.mp3
 │   ├── place-card.mp3
 │   ├── shuffle-cards.mp3
 │   └── take-card.mp3
-├── src/
-│   ├── index.js              ← exports publics du SDK
-│   ├── main.js               ← démo interactive
-│   ├── themes.css            ← thèmes CSS prêts à l'emploi (dark, light, nature, fire, ocean)
-│   ├── core/
-│   │   ├── Card.js
-│   │   ├── Deck.js
-│   │   ├── Hand.js
-│   │   └── Sound.js          ← utilitaire audio (préchargement + overlapping)
-│   └── components/
-│       ├── card-element.js
-│       ├── deck-element.js
-│       ├── hand-element.js
-│       └── table-element.js
+└── src/
+    ├── index.js              ← exports publics du SDK
+    ├── themes.css            ← thèmes CSS prêts à l'emploi (dark, light, nature, fire, ocean)
+    ├── core/
+    │   ├── Card.js
+    │   ├── Deck.js
+    │   ├── Hand.js
+    │   ├── Sound.js          ← utilitaire audio (préchargement + overlapping)
+    │   ├── DealAnimation.js  ← orchestration des animations de distribution
+    │   ├── readingOrder.js   ← tri des cartes en ordre de lecture (rangées × colonnes)
+    │   ├── pokerHands.js     ← évaluation des mains de poker (usage interne démo)
+    │   └── __tests__/
+    │       ├── Card.test.js
+    │       ├── Deck.test.js
+    │       ├── Hand.test.js
+    │       └── readingOrder.test.js
+    └── components/
+        ├── card-element.js
+        ├── deck-element.js
+        ├── hand-element.js
+        └── table-element.js
 ```
 
 ---
@@ -335,7 +351,7 @@ deck.transfer(card, targetDeck, 'bottom')
 | A5 | Tous les styles sont surchargeables via CSS custom properties sans `!important` |
 | A6 | Les `CustomEvent` remontent au document (bubbles + composed) |
 | A7 | Le core (`Card`, `Deck`, `Hand`) est importable sans importer Lit |
-| A8 | La démo démarre avec `yarn dev` sans erreur console |
+| A8 | Les trois démos démarrent avec `yarn dev` sans erreur console |
 | A9 | Un drag de carte vers un deck vide déclenche bien `deck-drop` |
 | A10 | L'animation flip ne produit pas de saut visuel au retour en position hover |
 
@@ -349,15 +365,16 @@ deck.transfer(card, targetDeck, 'bottom')
 | **v0.1.1** | Image + couleur de fond au dos des cartes | ✅ Livré |
 | **v0.1.2** | Animation de retournement (flip 3D + lift) + sons (`Sound.js`) | ✅ Livré |
 | **v0.2** | Template de face enrichi (image/emoji/title/desc) + 5 thèmes CSS | ✅ Livré |
-| **v0.3** | Animation de distribution (deal) et de mélange visuel | ✅ Livré |
+| **v0.3** | Animation de distribution (deal) et de mélange visuel (`DealAnimation.js`) | ✅ Livré |
 | **v0.4** | Drag & drop natif entre hand et deck | ✅ Livré |
 | **v0.4.1** | `<table-element>` — table de jeu à positionnement libre | ✅ Livré |
 | **v0.5** | Tests unitaires core (Vitest) | ✅ Livré |
 | **v0.5.1** | `table-element` mode free : positionnement libre avec rotation aléatoire et animation de glissement | ✅ Livré |
 | **v0.5.2** | `table-element` mode free : déplacement des cartes déjà sur la table | ✅ Livré |
-| **v0.5.3** | Package `hanhaechi/playing-cards` intégré (`yarn add hanhaechi/playing-cards`) | ✅ Livré |
-| **v0.5.4** | `table-element` mode free : getter `sortedCards` + événement `table-order-change` (ordre de lecture) | ✅ Livré |
-| **v1.0** | Package npm publiable (`/dist` + types JSDoc) | À faire |
+| **v0.5.3** | Package `hanhaechi/playing-cards` intégré (devDependency) | ✅ Livré |
+| **v0.5.4** | `table-element` mode free : getter `sortedCards` + événement `table-order-change` (`readingOrder.js`) | ✅ Livré |
+| **v0.5.5** | Démo Poker (5-card draw + `pokerHands.js`) + démo Présidents + hub `index.html` | ✅ Livré |
+| **v1.0** | Package npm publiable (`/dist` + types JSDoc) — `vite.lib.config.js` prêt | À faire |
 
 ---
 
